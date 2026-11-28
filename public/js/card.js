@@ -51,7 +51,7 @@ function select(id,go){
   showCard({color:c.c,tag:c.n+(e.score>=7?', stor sak':''),title:e.title,orig:e.orig,
     meta:[e.place||(e.lat==null?'Uten sted':null),when(e),e.watch.length?'Følger «'+e.watch.join('», «')+'»':null,(e.srcs.length>1?'Kilder: ':'Kilde: ')+e.srcs.join(', ')],
     text:e.text,srcs:e.items,url:e.url,urlText:'Les saken hos '+(e.src||'kilden'),star:true,img:(e.items.find(n=>n.img&&n.url===e.url)||e.items.find(n=>n.img)||{}).img});
-  $('cStar').setAttribute('aria-pressed',SAVED.has(e.id));$('cStar').textContent=SAVED.has(e.id)?'★':'☆';cardTickers(e);
+  $('cStar').setAttribute('aria-pressed',SAVED.has(e.id));cardTickers(e);
   $('cCov').textContent=coverageText(e);$('cCov').hidden=false;queueBtn();
   $('cRead').hidden=!(e.url&&e.url.startsWith('https://'));const dis=disagree(e);$('cDis').textContent=dis;$('cDis').hidden=!dis;$('cStory').hidden=false;wikiSetup(e);shakeLoad(e);cardExtras(e);
   if(go&&e.lat!=null&&map){const no=ccOf(e)==='NO';map.flyTo({center:[e.lon,e.lat],zoom:Math.max(map.getZoom(),no?5.2:e.exact?4.5:4),duration:reduced?0:1800,essential:true})}
@@ -59,7 +59,7 @@ function select(id,go){
 }
 $('cStar').onclick=()=>{if(!cardEv)return;const e=cardEv;
   if(SAVED.has(e.id))SAVED.delete(e.id);else SAVED.set(e.id,{id:e.id,title:e.title,url:e.url,src:e.src,date:e.date,last:e.last,cat:e.cat,lat:e.lat,lon:e.lon,place:e.place,text:e.text});
-  saveSaved();$('cStar').setAttribute('aria-pressed',SAVED.has(e.id));$('cStar').textContent=SAVED.has(e.id)?'★':'☆';if(S.tab==='saved')list()};
+  saveSaved();$('cStar').setAttribute('aria-pressed',SAVED.has(e.id));if(S.tab==='saved')list()};
 function showAlert(p){S.sel=null;cardEv=null;
   const t=p.from&&p.to?`${dfmt.format(new Date(p.from))} – ${dfmt.format(new Date(p.to))}`:'';
   showCard({color:ALERT_COL[p.level]||ALERT_COL.yellow,tag:'Farevarsel, '+({yellow:'gult',orange:'oransje',red:'rødt'}[p.level]||'')+' nivå',title:p.title,meta:[p.area,t].filter(Boolean),

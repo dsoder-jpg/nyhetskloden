@@ -2,7 +2,7 @@
 // Teksten i appen er skrevet på norsk. Når engelsk er valgt, byttes tekst i menyer, knapper og hjelpetekster ut
 // fra ordboka under, også tekst som lages senere (via MutationObserver). Sakene vises på språket kilden skriver på.
 const LANG=(()=>{try{return(JSON.parse(localStorage.getItem('nk-look')||'{}').lang)||'nb'}catch(e){return'nb'}})();
-const EN={
+const EN={"Stor sak":"Big story","Kilder:":"Sources:","Vis eller skjul tidslinjen":"Show or hide the timeline","Vis eller skjul nyhetspanelet":"Show or hide the news panel","Siste time":"Last hour","Siste 6 timer":"Last 6 hours","Siste døgn":"Last 24 hours","Nyhetene":"The news","Vær og natur":"Weather and nature","Trafikk og hverdag":"Traffic and everyday","Filter":"Filter","Vis":"Show","Kildeliste":"Source list","Nullstill":"Reset","kildens land":"source's country","Innsikt  I":"Insights  I","Innstillinger  Ctrl+,":"Settings  Ctrl+,","Tidslinje  T":"Timeline  T","Skjul panelet  H":"Hide panel  H","Vis panelet  H":"Show panel  H","Lagre  S":"Save  S","Flere valg":"More options","Lukk  Esc":"Close  Esc","Skjul nyhetspanelet":"Hide the news panel","Vis nyhetspanelet":"Show the news panel","Hent nyheter nå":"Fetch news now","Rullende nyhetsstripe":"Scrolling news ticker","Dra for å flytte":"Drag to move","Ingen saker her ennå":"No stories here yet","Ingen saker i nærheten":"No stories nearby","Ingen treff ennå":"No matches yet","Vis siste uke":"Show last week","Det har ikke skjedd noe som passer med valgene dine i denne perioden. Prøv en lengre periode, et større område eller færre filtre.":"Nothing matching your choices happened in this period. Try a longer period, a larger area or fewer filters.","Søk etter saker, steder, aksjer og innstillinger":"Search stories, places, stocks and settings","Hurtigsøk":"Quick search","Søket tåler skrivefeil":"Search tolerates typos","↑↓ flytt":"↑↓ move","Enter åpne":"Enter open","Saker":"Stories","Siste saker":"Latest stories","Land":"Countries","Utseende og tema":"Appearance and theme","Skjulte ord og kilder":"Hidden words and sources","Ord og steder jeg følger":"Words and places I follow","Marked og portefølje":"Market and portfolio","Vær og hjemsted":"Weather and home","Kilder og kildelister":"Sources and source lists","For eksempel Oslo":"For example Oslo",
 // toppstripe og paneler
 'Verden akkurat nå':'The world right now','Hele verden':'Whole world','Norge':'Norway','Utland':'Abroad','Satellitt':'Satellite','Kart':'Map','Lytt':'Listen','Innsikt':'Insights','Hent nå':'Refresh','Innstillinger':'Settings','Ticker':'Ticker',
 'Siste nytt':'Breaking','Nyheter':'News','Marked':'Markets','Mest omtalt':'Most covered','få hendelser':'few events','mange':'many','Skygge = natt akkurat nå':'Shade = night right now','På vei opp':'Rising',
@@ -85,7 +85,7 @@ const EN={
 'Se varselet på Varsom':'See the warning on Varsom','Fra Avinor':'From Avinor','Zoom inn for å se fly':'Zoom in to see planes','Ukjent fly':'Unknown aircraft'};
 // tekst som inneholder tall eller navn
 const EN_RX=[[/^nå$/,'now'],[/^(\d+) min siden$/,'$1 min ago'],[/^kl\. (\d\d[:.]\d\d)$/,'at $1'],[/^(\d+) hendelser$/,'$1 events'],[/^1 hendelse$/,'1 event'],[/^(\d+) saker$/,'$1 stories'],[/^(\d+) tråder$/,'$1 threads'],[/^1 tråd$/,'1 thread'],
-  [/^Kilder: (\d+) av (\d+) virker(.*)$/,'Sources: $1 of $2 working$3'],[/, (\d+) på pause/,', $1 paused'],[/^Oppdatert (.+)$/,'Updated $1'],[/^Kilder: (.+)$/,'Sources: $1'],[/^Kilde: (.+)$/,'Source: $1'],[/^Om (.+)$/,'About $1'],
+  [/^(\d+) av (\d+) kilder(.*)$/,'$1 of $2 sources$3'],[/^Kilder: (\d+) av (\d+) virker(.*)$/,'Sources: $1 of $2 working$3'],[/, (\d+) på pause/,', $1 paused'],[/^Oppdatert (.+)$/,'Updated $1'],[/^Kilder: (.+)$/,'Sources: $1'],[/^Kilde: (.+)$/,'Source: $1'],[/^Om (.+)$/,'About $1'],
   [/^(\d+) min lesing$/,'$1 min read'],[/^Siden sist du var her, (.+)$/,'Since your last visit, $1'],[/^(\d+) nye hendelser, (\d+) store saker$/,'$1 new events, $2 big stories'],[/^(\d+) nye hendelser$/,'$1 new events'],
   [/^Bekreftet av (\d+) uavhengige medier (.+)$/,'Confirmed by $1 independent outlets $2'],[/^(.+) i måneden$/,'$1 a month'],[/^Henter (.+) …$/,'Loading $1 …'],[/^(\d+) fly i området$/,'$1 planes in the area'],[/^(\d+) skip$/,'$1 ships'],
   [/^Nordlys der du bor: (\S+) sjanse(.*)$/,'Northern lights where you live: $1 chance$2'],[/^(\d+) brannområder siste døgn \(NASA\)$/,'$1 fire areas in the last day (NASA)'],[/^Kommer \((\d+) snart\)$/,'Coming up ($1 soon)']];
@@ -101,7 +101,7 @@ if(LANG==='en'){
   const D=Intl.DateTimeFormat,N=Intl.NumberFormat,fix=l=>l==='nb-NO'||l==='nb'?'en-GB':l;
   Intl.DateTimeFormat=function(l,o){return new D(fix(l),o)};Intl.DateTimeFormat.prototype=D.prototype;Intl.DateTimeFormat.supportedLocalesOf=D.supportedLocalesOf;
   Intl.NumberFormat=function(l,o){return new N(fix(l),o)};Intl.NumberFormat.prototype=N.prototype;Intl.NumberFormat.supportedLocalesOf=N.supportedLocalesOf;
-  const ATTR=['placeholder','title','aria-label'];
+  const ATTR=['placeholder','title','aria-label','data-tip'];
   const skip=el=>el&&el.closest&&el.closest('.rbody p,.rbody h1,.rbody h2,.lt,.cwiki p,ol.story a,.mnews span');
   const walk=root=>{if(root.nodeType===3){if(!skip(root.parentElement)){const v=tr(root.nodeValue);if(v!==root.nodeValue)root.nodeValue=v}return}
     if(root.nodeType!==1||root.tagName==='SCRIPT'||root.tagName==='STYLE')return;

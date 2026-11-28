@@ -74,7 +74,7 @@ const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FEIL ') + what); if (
   await page.evaluate(() => { localStorage.setItem('nk-look', JSON.stringify({ theme: 'light', zoom: 1, lang: 'en' })); });
   await page.reload(); await page.waitForTimeout(8000);
   check(await page.evaluate(() => document.documentElement.dataset.theme === 'light'), 'lyst tema');
-  check(await page.evaluate(() => /Settings/.test(document.body.innerText) && /Map layers/.test(document.body.innerText)), 'engelsk grensesnitt');
+  check(await page.evaluate(() => document.getElementById('setBtn').getAttribute('aria-label') === 'Settings' && /Map layers/.test(document.body.innerText)), 'engelsk grensesnitt');
   await shot('6-lyst-engelsk');
 
   check(errors.length === 0, 'ingen feil i siden' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));

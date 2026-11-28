@@ -8,7 +8,7 @@ function countryPanel(){const box=$('ctry');box.hidden=!S.cc;if(!S.cc){$('lhName
   for(const e of all){const b=Math.floor((now-ms(e.date))/(6*3600e3));if(b>=0&&b<28)bins[27-b]++}
   const mx=Math.max(1,...bins),W=280,H=46,pts=bins.map((v,i)=>[i*(W/27),H-3-(v/mx)*(H-8)]);
   const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
-  $('ctSpark').innerHTML=`<path d="${line} L${W} ${H} L0 ${H}Z" fill="rgba(255,106,61,.18)"/><path d="${line}" fill="none" stroke="#ff6a3d" stroke-width="1.8"/>`;
+  $('ctSpark').innerHTML=`<path d="${line} L${W} ${H} L0 ${H}Z" fill="rgba(226,167,74,.18)"/><path d="${line}" fill="none" stroke="#e2a74a" stroke-width="1.8"/>`;
   const d24=all.filter(e=>now-ms(e.date)<864e5).length,top=all.filter(e=>e.score>=3.5).length;
   $('ctMeta').innerHTML=`<b>${all.length}</b> hendelser siste 7 døgn, <b>${d24}</b> siste døgn og <b>${top}</b> store saker`}
 function cats(){const b=base(),all=allOn();
@@ -52,13 +52,20 @@ function li(e,saved){
   const t=document.createElement('span');t.className='lt';t.textContent=e.title;
   const m=document.createElement('span');m.className='lm';
   const add=(txt,cls)=>{if(!txt)return;const s=document.createElement('span');if(cls)s.className=cls;s.textContent=txt;m.append(s)};
+  // øverste linje: stedet først (eller landet til kilden), så tiden
+  const pl=document.createElement('span');pl.className='lp';const[pP,pL,pSrc]=saved?[e.place||'','',false]:(typeof placeLine==='function'?placeLine(e):[e.place||'','',false]);
+  if(pP||pL){const a=document.createElement('span');a.className=pSrc?'pls src':'pls';a.textContent=pP||pL;pl.append(a);
+    if(pP&&pL){const c2=document.createElement('span');c2.className='pland';c2.textContent=', '+pL;pl.append(c2)}
+    if(pSrc){const c3=document.createElement('span');c3.className='pnote';c3.textContent='kildens land';pl.append(c3)}}
+  else{const a=document.createElement('span');a.className='pls none';a.textContent='Uten sted';pl.append(a)}
+  const tm=document.createElement('span');tm.className='ptime';tm.textContent=saved?dfmt.format(new Date(e.last||e.date)):when(e);pl.append(tm);
   if(!saved&&fresh(e))add('Ny','new');
-  add(c.n,'c');if(!saved&&e.score>=7){add('Stor sak','big');el.classList.add('big')}
-  add(e.place||(e.lat==null&&!saved?'Uten sted':''));add(saved?dfmt.format(new Date(e.last||e.date)):when(e));
+  if(!saved&&e.score>=7){add('Stor sak','big');el.classList.add('big')}
+  add(c.n,'c');
   if(!saved&&e.srcs.length<2)add(e.src);if(!saved&&e.items){const n=coverage(e).outs.length;if(n>=3)add('Bekreftet av '+n,'ok')}
   if(!saved){if(e.watch.length)add('Følger «'+e.watch[0]+'»','wt');const tq=tickersFor(e)[0];if(tq)add(tq.sym.replace(/\.OL$/,'')+' '+pctTxt(tq.pct),tq.pct>0?'up':tq.pct<0?'dn':'fl')}
-  if(SAVED.has(e.id))add('★ Lagret','');
-  b.append(t,m);
+  if(SAVED.has(e.id))add('Lagret','sv');
+  b.append(pl,t,m);
   if(!saved&&e.srcs.length>1){const k=document.createElement('span');k.className='ls';const n=e.srcs.length,shown=e.srcs.slice(0,4);
     k.innerHTML='<b>Kilder:</b> '+esc(shown.join(', '))+(n>4?' og '+(n-4)+' til':'');k.title='Kilder: '+e.srcs.join(', ');b.append(k)}
   el.append(b);return el}
@@ -86,7 +93,13 @@ function list(){
     for(const e of sv)ul.append(li(e,true));return}
   const ev=view();$('count2').textContent=ev.length+(ev.length===1?' hendelse':' hendelser');
   if(S.tab==='foryou'&&typeof forYouNote==='function'&&forYouNote()){const l=document.createElement('li');l.className='empty';l.textContent=forYouNote();ul.append(l)}
-  if(!ev.length&&!(S.q.length>=2)){const l=document.createElement('li');l.className='empty';l.textContent=!EVENTS.length?'Henter nyheter …':S.tab==='watch'?'Ingen saker nevner ordene du følger ennå. Legg til ord under Innstillinger.':S.tab==='near'?'Ingen saker innenfor '+(SET.nearKm||50)+' km fra '+(HOME?HOME.name:'hjemstedet')+' i denne perioden.':'Ingen hendelser med disse filtrene.';ul.append(l);return}
+  if(!ev.length&&!(S.q.length>=2)){
+    if(!EVENTS.length){for(let i=0;i<5;i++){const l=document.createElement('li');l.className='skel';l.setAttribute('aria-hidden','true');l.innerHTML='<i style="width:'+(30+i*7%20)+'%"></i><i style="width:'+(80+i*3%15)+'%"></i><i style="width:'+(45+i*11%30)+'%"></i><i style="width:38%"></i>';ul.append(l)}
+      $('count2').textContent='Henter nyheter …';return}
+    const l=document.createElement('li');l.className='empty big';const h=document.createElement('b');h.textContent=S.tab==='watch'?'Ingen treff ennå':S.tab==='near'?'Ingen saker i nærheten':'Ingen saker her ennå';
+    const p=document.createElement('span');p.textContent=S.tab==='watch'?'Ingen saker nevner ordene du følger ennå. Legg til ord under Innstillinger.':S.tab==='near'?'Ingen saker innenfor '+(SET.nearKm||50)+' km fra '+(HOME?HOME.name:'hjemstedet')+' i denne perioden.':'Det har ikke skjedd noe som passer med valgene dine i denne perioden. Prøv en lengre periode, et større område eller færre filtre.';l.append(h,p);
+    if(S.period!=='168'&&S.tab==='all'){const b=document.createElement('button');b.className='btn';b.type='button';b.textContent='Vis siste uke';b.onclick=()=>{S.period='168';store.set('nk-period',S.period);tlSync();refresh()};l.append(b)}
+    ul.append(l);return}
   for(const e of ev.slice(0,300))ul.append(li(e));
   if(S.q.length>=2){const l=document.createElement('li');l.className='empty';const b=document.createElement('button');b.className='btn';b.type='button';b.textContent='Søk etter «'+S.q+'» i arkivet (90 dager)';b.onclick=searchArchive;l.append(b);ul.append(l)}
 }
@@ -117,7 +130,7 @@ function offlineUI(){const o=$('offline');const lp=meta.lastPoll?tfmt.format(new
   else o.hidden=true}
 addEventListener('online',offlineUI);addEventListener('offline',offlineUI);
 function sources(st){if(!st)return;OFFLINE.net=!!(st.net&&st.net.offline);offlineUI();st=Object.fromEntries(Object.entries(st).filter(([k,v])=>!v.hidden&&k!=='net'));STATUS=st;const v=Object.values(st),c=srcCounts(v);
-  $('srcSum').textContent=`Kilder: ${c.ok+c.stale} av ${v.length} virker`+(c.paused?`, ${c.paused} på pause`:'');
+  $('srcSum').textContent=`${c.ok+c.stale} av ${v.length} kilder`+(c.paused?`, ${c.paused} på pause`:'');
   if($('dlg').open&&$('srcTbl').children.length)renderSettings(true);
   const ul=$('srcList');ul.textContent='';
   for(const s of [...v].sort((a,b)=>(a.ok-b.ok)||a.src.localeCompare(b.src,'nb'))){const l=document.createElement('li');const sp=document.createElement('span');sp.className=stCls(s);sp.textContent=s.ok?(s.stale?'! ':'✓ '):'✗ ';l.append(sp,s.src+': '+stText(s));ul.append(l)}}

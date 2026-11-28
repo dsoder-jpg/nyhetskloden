@@ -100,7 +100,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#expMenu'))$('expMen
 $('expPng').onclick=()=>{$('expMenu').hidden=true;exportPng()};$('expPdf').onclick=()=>{$('expMenu').hidden=true;exportPdf()};
 
 // kartlag-panelet kan lukkes, og husker om det var åpent
-$('layers').open=store.get('nk-layers-open',false);$('layers').addEventListener('toggle',()=>store.set('nk-layers-open',$('layers').open));
+// Kartlag-menyen åpnes fra toppmenyen og huskes ikke mellom oppstarter.
 // ---------- nattbilder fra NASA ----------
 // Vises når natt er på, du har zoomet inn, og det er natt (sola under horisonten) midt i bildet.
 const LIGHTS_OP=['interpolate',['linear'],['zoom'],1,.85,7,.7,10,.4],LIGHTS_OP_BM=['interpolate',['linear'],['zoom'],1,.85,3.4,.6,4.6,0];

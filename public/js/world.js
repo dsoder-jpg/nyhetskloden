@@ -59,7 +59,7 @@ $('ahDays').onchange=()=>{store.set('nk-ahdays',+$('ahDays').value);loadAHeat()}
 async function loadAHeat(){if(!ready)return;if(!map.getSource('aheat')){map.addSource('aheat',{type:'geojson',data:EMPTY});
     map.addLayer({id:'aheat',type:'heatmap',source:'aheat',maxzoom:9,paint:{'heatmap-weight':['interpolate',['linear'],['get','n'],1,.15,10,.6,60,1],'heatmap-intensity':['interpolate',['linear'],['zoom'],1,.8,6,1.6],
       'heatmap-radius':['interpolate',['linear'],['zoom'],1,10,4,26,8,50],'heatmap-opacity':.75,
-      'heatmap-color':['interpolate',['linear'],['heatmap-density'],0,'rgba(0,0,0,0)',.15,'rgba(120,60,220,.35)',.4,'#c2409a',.65,'#ff6a3d',.9,'#ffd166']}},'heat')}
+      'heatmap-color':['interpolate',['linear'],['heatmap-density'],0,'rgba(0,0,0,0)',.15,'rgba(120,60,220,.35)',.4,'#c2409a',.65,'#e2a74a',.9,'#ffd166']}},'heat')}
   if(!F.heatArchive||SAVER()){map.getSource('aheat').setData(EMPTY);return}
   let r;try{r=await (await fetch('/api/heat?days='+$('ahDays').value)).json()}catch(e){return}
   map.getSource('aheat').setData({type:'FeatureCollection',features:(r.pts||[]).map(([lon,lat,n])=>({type:'Feature',geometry:{type:'Point',coordinates:[lon,lat]},properties:{n}}))})}

@@ -14,6 +14,13 @@ Appen holder seg oppdatert selv. Du trenger ikke laste ned nye versjoner manuelt
 
 ## Funksjoner
 
+**Utseende**
+- Kloden fyller hele vinduet. Menyen, nyhetspanelet og «Mest omtalt» flyter oppå kartet, er litt gjennomsiktige og kan flyttes dit du vil. Plassen huskes.
+- Nyhetspanelet slås av og på med en liten knapp, og tidslinjen ligger bak en klokkeknapp nede til venstre.
+- Hurtigsøk med Ctrl+K finner saker, land, aksjer og innstillinger.
+- Sakene viser stedet først. Saker uten sted vises i landet til kilden.
+- Egen skrift (Instrument Sans og Newsreader) som følger med appen, nye ikoner og animasjoner. Animasjonene slås av når Windows ber om mindre bevegelse.
+
 **Kloden**
 - Satellittbilde eller kart, med natt-skygge der det er mørkt akkurat nå.
 - Land farges etter hvor mye de er omtalt, og buer viser land som nevnes i samme sak.
@@ -131,10 +138,14 @@ Nye utgivelser lages automatisk av GitHub Actions når versjonsnummeret i `packa
 | `extras.js` | Marked, vær, fly og skip |
 | `more.js` | Strøm, rente, skogbranner, nordlys, Varsom, luftkvalitet, Avinor, Newsweb |
 | `public/index.html` | Oppsettet for kloden og sidepanelet |
-| `public/js/` | Koden for siden, delt i moduler (kart, panel, marked, vær …) |
+| `public/js/` | Koden for siden, delt i moduler (kart, panel, marked, vær …). `ui.js` har menyene, flyttbare paneler og hurtigsøket |
 | `public/css/app.css` | Utseendet |
 | `public/widget.html` | Widgeten på skrivebordet |
 | `build/installer.nsi` | Installasjonsprogrammet (NSIS) |
+
+## Skrifter
+
+Instrument Sans og Newsreader ligger i `public/fonts` og er under SIL Open Font License 1.1. Ikonene er fra [Lucide](https://lucide.dev/) (ISC-lisens). Lisensene ligger i `licenses/`.
 
 ## Lisens
 

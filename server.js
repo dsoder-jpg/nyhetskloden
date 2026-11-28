@@ -817,7 +817,7 @@ async function checkPrices() {
 }
 
 // ---------- webserver ----------
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
 function readBody(req) { return new Promise((res, rej) => { let b = ''; req.on('data', c => { b += c; if (b.length > 1e5) req.destroy(); }); req.on('end', () => { try { res(JSON.parse(b || '{}')); } catch (e) { rej(e); } }); }); }
 function start({ port = +process.env.PORT || 3000, dataDir = path.join(__dirname, 'data') } = {}) {
   DATA_FILE = path.join(dataDir, 'news.json'); SETTINGS_FILE = path.join(dataDir, 'settings.json');

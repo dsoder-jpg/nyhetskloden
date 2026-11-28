@@ -46,7 +46,7 @@ function digest(){const box=$('digestList');if(!box)return;
 let DIGW=store.get('nk-digw',false),DIGTOP=[];
 for(const b of $('digestTabs').querySelectorAll('[data-dw]'))b.onclick=()=>{DIGW=b.dataset.dw==='1';store.set('nk-digw',DIGW);digest()};
 $('digestSay').onclick=()=>say(DIGTOP.length?[$('digestT').textContent+'.',...DIGTOP.map((e,i)=>`${i+1}. ${e.title}.${e.text&&i<3?' '+e.text.slice(0,240):''}`)]:[],$('digestSay'));
-$('digest').open=store.get('nk-digest-open',true);$('digest').addEventListener('toggle',()=>store.set('nk-digest-open',$('digest').open));
+$('digest').open=store.get('nk-digest-open2',false);$('digest').addEventListener('toggle',()=>store.set('nk-digest-open2',$('digest').open));
 
 // ---------- tråder: saker som henger sammen over flere dager ----------
 const TSTOP=new Set(('etter mellom eller blir ble skal kan vil ikke dette denne disse også både mens fordi under over mange flere sier mener nytt første siste største norske norge norsk året dager timer uker '+

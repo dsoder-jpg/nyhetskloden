@@ -33,7 +33,7 @@ function guardLinks(w) {
 function createWindow() {
   win = new BrowserWindow({
     width: 1480, height: 920, minWidth: 900, minHeight: 600,
-    title: 'Nyhetskloden', icon: ICON, backgroundColor: '#05080e',
+    title: 'Nyhetskloden', icon: ICON, backgroundColor: '#0c1218',
     autoHideMenuBar: true, show: false,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true },
   });
@@ -59,11 +59,11 @@ function toggleWidget(force) {
   if (widget) return;
   let b = null; try { b = JSON.parse(fs.readFileSync(WIDGET_FILE(), 'utf8')); } catch {}
   const { workArea } = screen.getPrimaryDisplay();
-  const w = 320, h = 270;
+  const w = 320, h = 360;
   const ok = b && screen.getAllDisplays().some(d => b.x >= d.workArea.x - 50 && b.y >= d.workArea.y - 50 && b.x < d.workArea.x + d.workArea.width - 50 && b.y < d.workArea.y + d.workArea.height - 50);
   widget = new BrowserWindow({
     x: ok ? b.x : workArea.x + workArea.width - w - 24, y: ok ? b.y : workArea.y + 24, width: ok && b.width ? b.width : w, height: ok && b.height ? b.height : h,
-    minWidth: 260, minHeight: 180, frame: false, resizable: true, skipTaskbar: true, alwaysOnTop: !!S().widgetOnTop, backgroundColor: '#0b131d',
+    minWidth: 260, minHeight: 180, frame: false, resizable: true, skipTaskbar: true, alwaysOnTop: !!S().widgetOnTop, backgroundColor: '#121b23',
     title: 'Nyhetskloden – widget', icon: ICON, webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true },
   });
   widget.loadURL(base() + '/widget.html');

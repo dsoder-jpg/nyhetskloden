@@ -121,10 +121,10 @@ function onLoad(){
   addExtraLayers();
   map.addSource('news',{type:'geojson',data:EMPTY,cluster:true,clusterRadius:34,clusterMaxZoom:5,
     clusterProperties:{top:['+',['get','top']],recent:['+',['get','recent']],maxs:['max',['get','score']]}});
-  map.addLayer({id:'cl-halo',type:'circle',source:'news',filter:['has','point_count'],paint:{'circle-color':['case',['>=',['get','maxs'],7],'#ef4444','#ff6a3d'],'circle-opacity':['case',['>',['get','recent'],0],.24,0],
+  map.addLayer({id:'cl-halo',type:'circle',source:'news',filter:['has','point_count'],paint:{'circle-color':['case',['>=',['get','maxs'],7],'#ef4444','#e2a74a'],'circle-opacity':['case',['>',['get','recent'],0],.24,0],
     'circle-radius':['+',8,['step',['get','point_count'],12,5,15,15,19,40,24]]}});
   map.addLayer({id:'clusters',type:'circle',source:'news',filter:['has','point_count'],paint:{'circle-color':'#101b28','circle-opacity':.95,
-    'circle-radius':['step',['get','point_count'],12,5,15,15,19,40,24],'circle-stroke-width':['case',['>=',['get','maxs'],7],3,2],'circle-stroke-color':['case',['>=',['get','maxs'],7],'#ef4444',['>',['get','top'],0],'#ff6a3d','#7f93ab']}});
+    'circle-radius':['step',['get','point_count'],12,5,15,15,19,40,24],'circle-stroke-width':['case',['>=',['get','maxs'],7],3,2],'circle-stroke-color':['case',['>=',['get','maxs'],7],'#ef4444',['>',['get','top'],0],'#e2a74a','#7f93ab']}});
   map.addLayer({id:'cl-count',type:'symbol',source:'news',filter:['has','point_count'],layout:{'text-field':['get','point_count_abbreviated'],'text-font':FONT_B,'text-size':12.5,'text-allow-overlap':true},paint:{'text-color':'#fff'}});
   map.addLayer({id:'pulse',type:'circle',source:'news',filter:['all',['!',['has','point_count']],['==',['get','recent'],1]],paint:{'circle-radius':12,'circle-color':'rgba(0,0,0,0)','circle-stroke-width':2,'circle-stroke-color':['get','col'],'circle-stroke-opacity':.8}});
   map.addLayer({id:'pts',type:'symbol',source:'news',filter:['!',['has','point_count']],layout:{'icon-image':['concat',['get','size'],'-',['get','cat']],
@@ -134,15 +134,19 @@ function onLoad(){
   // nye saker «popper» opp under avspilling av tidslinjen
   map.addSource('pop',{type:'geojson',data:EMPTY});
   map.addLayer({id:'pop',type:'circle',source:'pop',paint:{'circle-radius':['get','r'],'circle-color':['get','col'],'circle-opacity':['*',.25,['get','o']],'circle-stroke-width':2,'circle-stroke-color':['get','col'],'circle-stroke-opacity':['get','o']}});
-  map.addLayer({id:'pt-sel',type:'circle',source:'news',filter:['==',['get','id'],''],paint:{'circle-radius':21,'circle-color':'rgba(0,0,0,0)','circle-stroke-width':2.5,'circle-stroke-color':'#fff'}});
+  map.addLayer({id:'pt-sel',type:'circle',source:'news',filter:['==',['get','id'],''],paint:{'circle-radius':19,'circle-color':'rgba(0,0,0,0)','circle-stroke-width':3,'circle-stroke-color':'#fff'}});
+  map.addLayer({id:'sel-lbl',type:'symbol',source:'news',filter:['==',['get','id'],''],layout:{'text-field':['get','place'],'text-font':FONT_B,'text-size':12.5,'text-anchor':'left','text-offset':[1.9,0],'text-allow-overlap':true},paint:{'text-color':'#ffffff','text-halo-color':'rgba(12,18,24,.9)','text-halo-width':2.2}});
+  map.addSource('nosrc',{type:'geojson',data:EMPTY});
+  map.addLayer({id:'nl',type:'circle',source:'nosrc',paint:{'circle-radius':6,'circle-color':['get','col'],'circle-opacity':.18,'circle-stroke-width':2,'circle-stroke-color':['get','col'],'circle-stroke-opacity':.9}},'pts');
   // samspill
   const pop=new maplibregl.Popup({closeButton:false,closeOnClick:false,offset:16,maxWidth:'300px'});
   map.on('mousemove','pts',e=>{map.getCanvas().style.cursor='pointer';const f=e.features[0];const ev=EVENTS.find(x=>x.id===f.properties.id);if(!ev)return;
     pop.setLngLat(f.geometry.coordinates).setHTML(`<div class="pt"><b>${esc(ev.title)}</b><span>${esc(when(ev))}, ${ev.srcs.length>1?'kilder: '+esc(ev.srcs.slice(0,3).join(', '))+(ev.srcs.length>3?' og '+(ev.srcs.length-3)+' til':''):esc(ev.src)}</span></div>`).addTo(map)});
   map.on('mouseleave','pts',()=>{map.getCanvas().style.cursor='';pop.remove()});
+  map.on('mouseenter','nl',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','nl',()=>map.getCanvas().style.cursor='');
   map.on('mouseenter','clusters',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','clusters',()=>map.getCanvas().style.cursor='');
   map.on('click','clusters',async e=>{const f=e.features[0];const z=await map.getSource('news').getClusterExpansionZoom(f.properties.cluster_id);map.easeTo({center:f.geometry.coordinates,zoom:z+.3,duration:reduced?0:700})});
-  map.on('click',e=>{if(areaPick){areaSet(e.lngLat);return}const hit=map.queryRenderedFeatures(e.point,{layers:['pts','clusters']});if(hit.length){if(hit[0].layer.id==='pts')select(hit[0].properties.id,false);return}
+  map.on('click',e=>{if(areaPick){areaSet(e.lngLat);return}const hit=map.queryRenderedFeatures(e.point,{layers:['pts','clusters','nl']});if(hit.length){if(hit[0].layer.id==='pts'||hit[0].layer.id==='nl')select(hit[0].properties.id,false);return}
     const al=S.layers.alerts&&map.queryRenderedFeatures(e.point,{layers:['alerts']})[0];if(al){showAlert(al.properties);return}
     const a2=countryAt(e.lngLat.lng,e.lngLat.lat);setCountry(a2&&a2!==S.cc?a2:null)});
   let hov=null;map.on('mousemove',e=>{if(!COUNTRIES)return;const a2=countryAt(e.lngLat.lng,e.lngLat.lat);if(a2===hov)return;
@@ -197,11 +201,15 @@ function updateMap(){
   const ev=view(),feats=[];
   const hideC=new Set(SET.mapHideCats||[]);
   for(const e of ev){if(e.lat==null||hideC.has(e.cat))continue;
-    feats.push({type:'Feature',geometry:{type:'Point',coordinates:[e.lon,e.lat]},properties:{id:e.id,cat:e.cat,size:size(e),top:e.top?1:0,recent:fresh(e)?1:0,score:e.score,nsrc:e.srcs.length,col:CATS[e.cat].c,sort:e.score*1e13+ms(e.last)/1e3}})}
+    feats.push({type:'Feature',geometry:{type:'Point',coordinates:[e.lon,e.lat]},properties:{id:e.id,place:e.place||'',cat:e.cat,size:size(e),top:e.top?1:0,recent:fresh(e)?1:0,score:e.score,nsrc:e.srcs.length,col:CATS[e.cat].c,sort:e.score*1e13+ms(e.last)/1e3}})}
   map.getSource('news').setData({type:'FeatureCollection',features:feats});
+  // saker uten sted står i landet til kilden, med en hul ring
+  if(map.getSource('nosrc')){const nl=[],per={};for(const e of ev){if(e.lat!=null||hideC.has(e.cat)||typeof srcA2!=='function')continue;const cc=srcA2(e.src||e.srcs[0]);const c=cc&&centroid(cc);if(!c)continue;
+      const k=per[cc]=(per[cc]||0)+1;if(k>6)continue;const a=k*1.1;nl.push({type:'Feature',geometry:{type:'Point',coordinates:[c[0]+Math.cos(a)*k*.9,c[1]+Math.sin(a)*k*.6]},properties:{id:e.id,col:CATS[e.cat].c}})}
+    map.getSource('nosrc').setData({type:'FeatureCollection',features:nl})}
   const arcD=S.layers.arcs?arcs(ev):EMPTY;map.getSource('arcs').setData(arcD);updateMap.arcs=arcD.features?arcD.features.length:0;updateMap.recent=feats.filter(f=>f.properties.recent).length;
   if(map.getSource('quakes'))map.getSource('quakes').setData(F.quakes?{type:'FeatureCollection',features:base().filter(e=>e.mag>=4&&e.lat!=null).map(e=>({type:'Feature',geometry:{type:'Point',coordinates:[e.lon,e.lat]},properties:{mag:Math.round(e.mag*10)/10,id:e.id}}))}:EMPTY);
-  map.setFilter('pt-sel',['==',['get','id'],S.sel||'']);
+  map.setFilter('pt-sel',['==',['get','id'],S.sel||'']);map.setFilter('sel-lbl',['==',['get','id'],S.sel||'']);
   const h=heatMap(),max=Math.max(4,...h.values());
   for(const a2 of prevHeat)if(!h.has(a2))map.setFeatureState({source:'countries',id:a2},{h:0});
   for(const[a2,v]of h)map.setFeatureState({source:'countries',id:a2},{h:Math.sqrt(v/max)});prevHeat=new Set(h.keys());
