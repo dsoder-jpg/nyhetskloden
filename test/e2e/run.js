@@ -54,8 +54,11 @@ const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FEIL ') + what); if (
   check(await page.evaluate(() => /ulike tall/.test(document.getElementById('cDis').textContent)), 'ulike tall vises');
   await shot('2-sak');
 
-  await page.click('#cStory'); await page.waitForTimeout(1500);
-  check(await page.evaluate(() => document.querySelectorAll('#stBody ol.story li li').length >= 2), 'tidslinjen for saken');
+  // klikk i siden (ikke med musa), så et verktøytips eller en annen boks ikke kan ta klikket
+  await page.evaluate(() => document.getElementById('cStory').click());
+  const storyOk = await page.waitForFunction(() => document.querySelectorAll('#stBody ol.story li li').length >= 2, null, { timeout: 15000 }).then(() => true, () => false);
+  if (!storyOk) console.log('     tidslinje:', await page.evaluate(() => ({ open: document.getElementById('story').open, hidden: document.getElementById('cStory').hidden, text: document.getElementById('stBody').textContent.slice(0, 200) })));
+  check(storyOk, 'tidslinjen for saken');
   await page.click('#stX');
 
   await page.evaluate(() => { select(null); setSide('market'); }); await page.waitForTimeout(3500);
